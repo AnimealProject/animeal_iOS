@@ -46,6 +46,11 @@ final class MoreViewController: UIViewController, MoreViewable, ScreenAccessible
         viewModel.load()
     }
 
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        viewModel.refreshFeedingsIndicator()
+    }
+
     func applySections(_ sections: [MoreSectionView]) {
         contentView.arrangedSubviews.forEach { $0.removeFromSuperview() }
         for (index, section) in sections.enumerated() {
