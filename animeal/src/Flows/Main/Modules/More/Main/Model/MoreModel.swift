@@ -54,12 +54,10 @@ final class MoreModel: MoreModelProtocol {
         ]
     }
 
-    func hasUnseenPendingFeedings() async -> Bool {
-        guard let pendingFeedings = try? await networkService.query(
+    func hasUnseenPendingFeedings() async throws -> Bool {
+        let pendingFeedings = try await networkService.query(
             request: .getActiveFeedings(status: FeedingStatus.pending.rawValue)
-        ) else {
-            return false
-        }
+        )
         return seenTracker.hasUnseen(among: pendingFeedings.map(\.id))
     }
 }
