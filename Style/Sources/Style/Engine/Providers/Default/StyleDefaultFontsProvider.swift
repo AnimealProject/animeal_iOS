@@ -15,9 +15,6 @@ public final class StyleDefaultFontsProvider: StyleFontsProviders {
         self.primary = StyleTypography(
             StyleDefaultPrimaryFontPreset()
         )
-        self.secondary = StyleTypography(
-            StyleDefaultSecondaryFontPreset()
-        )
-        self.secondary.configurator.registerFonts()
+        self.secondary = StyleTypography()
     }
 }

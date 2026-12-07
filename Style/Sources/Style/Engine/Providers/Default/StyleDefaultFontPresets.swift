@@ -14,7 +14,3 @@ struct StyleDefaultPrimaryFontPreset: StyleFontPreset {
     let semibold: String = "HelveticaNeue-Light"
     let regular: String = "HelveticaNeue-Thin"
 }
-
-struct StyleDefaultSecondaryFontPreset: StyleFontPreset {
-    let familyName: String = "SFProDisplay"
-}

@@ -11,21 +11,16 @@ import UIKit
 ///
 /// - Note: Instances of this type are used by ``StyleFontsProviders``.
 public final class StyleTypography {
-    /// Prepared configurator you can use to complete registration if it necessary.
-    ///
-    /// - Note: It's only a get property calculated based on the given preset.
-    public var configurator: StyleFontConfigurator {
-        StyleFontConfigurator(preset)
-    }
-
     /// Contains appropriate information about fonts family and styles.
-    public let preset: StyleFontPreset
+    /// `nil` means the system font is used for every style.
+    public let preset: StyleFontPreset?
 
     /// Performs typography initialization.
     ///
     /// - Parameters:
     ///   - preset: A preset that contains appropriate information about fonts family and styles.
-    public init(_ preset: StyleFontPreset) {
+    ///   Pass `nil` to use the system font.
+    public init(_ preset: StyleFontPreset? = nil) {
         self.preset = preset
     }
 
@@ -33,34 +28,38 @@ public final class StyleTypography {
     ///
     /// - Returns: A concrete instance of ``StyleFont``.
     public func bold(_ size: CGFloat) -> StyleFont {
-        UIFont(name: preset.bold, size: size) ?? UIFont.systemFont(ofSize: size, weight: .bold)
+        font(named: preset?.bold, size: size, weight: .bold)
     }
 
     /// Provides an instance of StyleFont in a medium style that contains concreate UIFont or Font you need.
     ///
     /// - Returns: A concrete instance of ``StyleFont``.
     public func medium(_ size: CGFloat) -> StyleFont {
-        UIFont(name: preset.medium, size: size) ?? UIFont.systemFont(ofSize: size, weight: .medium)
+        font(named: preset?.medium, size: size, weight: .medium)
     }
 
     /// Provides an instance of StyleFont in a semibold style that contains concreate UIFont or Font you need.
     ///
     /// - Returns: A concrete instance of ``StyleFont``.
     public func semibold(_ size: CGFloat) -> StyleFont {
-        UIFont(name: preset.semibold, size: size) ?? UIFont.systemFont(ofSize: size, weight: .semibold)
+        font(named: preset?.semibold, size: size, weight: .semibold)
     }
 
     /// Provides an instance of StyleFont in a regular style that contains concreate UIFont or Font you need.
     ///
     /// - Returns: A concrete instance of ``StyleFont``.
     public func regular(_ size: CGFloat) -> StyleFont {
-        UIFont(name: preset.regular, size: size) ?? UIFont.systemFont(ofSize: size, weight: .regular)
+        font(named: preset?.regular, size: size, weight: .regular)
     }
 
     /// Provides an instance of StyleFont in a light style that contains concreate UIFont or Font you need.
     ///
     /// - Returns: A concrete instance of ``StyleFont``.
     public func light(_ size: CGFloat) -> StyleFont {
-        UIFont(name: preset.light, size: size) ?? UIFont.systemFont(ofSize: size, weight: .light)
+        font(named: preset?.light, size: size, weight: .light)
+    }
+
+    private func font(named name: String?, size: CGFloat, weight: UIFont.Weight) -> StyleFont {
+        name.flatMap { UIFont(name: $0, size: size) } ?? UIFont.systemFont(ofSize: size, weight: weight)
     }
 }

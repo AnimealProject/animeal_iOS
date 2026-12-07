@@ -26,7 +26,6 @@ let package = Package(
             dependencies: [],
             resources: [
                 .process("Resources/Colors/Colors.xcassets"),
-                .process("Resources/Fonts"),
                 .process("Resources/Images/Images.xcassets")
             ]
         ),
