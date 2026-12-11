@@ -13,6 +13,7 @@ typealias MoreViewModelProtocol = MoreViewModelLifeCycle
 
 protocol MoreViewModelLifeCycle: AnyObject {
     func load()
+    func refreshFeedingsIndicator()
 }
 
 @MainActor

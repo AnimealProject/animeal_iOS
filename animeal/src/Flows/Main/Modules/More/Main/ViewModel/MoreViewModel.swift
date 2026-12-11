@@ -14,6 +14,8 @@ final class MoreViewModel: MoreViewModelLifeCycle, MoreViewInteraction, MoreView
     var onSectionsHaveBeenPrepared: (([MoreSectionView]) -> Void)?
     var onLogoutVisibilityHaveBeenPrepared: ((Bool) -> Void)?
     @MainActor private var isSigningOut = false
+    private var showsUnseenFeedingsIndicator = false
+    private var unseenFeedingsTask: Task<Void, Never>?
 
     // MARK: - Initialization
     init(
@@ -33,14 +35,23 @@ final class MoreViewModel: MoreViewModelLifeCycle, MoreViewInteraction, MoreView
     // MARK: - Life cycle
     func load() {
         let sections = visibleSections(from: model.fetchSections())
+        showsUnseenFeedingsIndicator = false
         render(sections, hasUnseenFeedings: false)
         onLogoutVisibilityHaveBeenPrepared?(!isGuest)
+    }
 
+    func refreshFeedingsIndicator() {
         guard canModerate else { return }
 
-        Task { @MainActor in
-            guard await self.model.hasUnseenPendingFeedings() else { return }
-            self.render(sections, hasUnseenFeedings: true)
+        unseenFeedingsTask?.cancel()
+        let sections = visibleSections(from: model.fetchSections())
+        unseenFeedingsTask = Task { @MainActor [weak self] in
+            guard let self else { return }
+            let hasUnseen = await self.model.hasUnseenPendingFeedings()
+            guard !Task.isCancelled else { return }
+            guard hasUnseen != self.showsUnseenFeedingsIndicator else { return }
+            self.showsUnseenFeedingsIndicator = hasUnseen
+            self.render(sections, hasUnseenFeedings: hasUnseen)
         }
     }
 
