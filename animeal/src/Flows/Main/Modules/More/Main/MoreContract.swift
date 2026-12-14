@@ -13,6 +13,7 @@ typealias MoreViewModelProtocol = MoreViewModelLifeCycle
 
 protocol MoreViewModelLifeCycle: AnyObject {
     func load()
+    func refreshFeedingsIndicator()
 }
 
 @MainActor
@@ -30,7 +31,7 @@ protocol MoreViewState: AnyObject {
 // sourcery: AutoMockable
 protocol MoreModelProtocol: AnyObject {
     func fetchSections() -> [MoreSectionModel]
-    func hasUnseenPendingFeedings() async -> Bool
+    func hasUnseenPendingFeedings() async throws -> Bool
 }
 
 // MARK: - Coordinator
