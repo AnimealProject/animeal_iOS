@@ -11,10 +11,18 @@ class NavigationMapController: NavigationViewControllerDelegate {
         static let clusterCircleLayerId = "mapbox-iOS-cluster-circle-layer-manager-feeding-points"
         static let clusterTextLayerId = "mapbox-iOS-cluster-text-layer-manager-feeding-points"
         static let clusterStarvedIndicatorLayerId = "feeding-points-starved-indicator"
-        static let starvedProperty = "starved"
         static let clusterRadius: Double = 50
         static let clusterMaxZoom: Double = 14
         static let clusterZoomDuration: TimeInterval = 0.45
+        static let clusterCircleStrokeWidth: Double = 2
+        static let clusterTextSize: Double = 13
+        static let smallClusterCircleRadius: Double = 18
+        static let mediumClusterMinPointCount: Double = 10
+        static let mediumClusterCircleRadius: Double = 22
+        static let largeClusterMinPointCount: Double = 25
+        static let largeClusterCircleRadius: Double = 28
+        static let extraLargeClusterMinPointCount: Double = 50
+        static let extraLargeClusterCircleRadius: Double = 34
     }
 
     // MARK: - Private properties
@@ -360,22 +368,22 @@ private extension NavigationMapController {
     static func makeClusterOptions() -> ClusterOptions {
         let circleRadius = Exp(.step) {
             Exp(.get) { "point_count" }
-            18
-            10
-            22
-            25
-            28
-            50
-            34
+            Constants.smallClusterCircleRadius
+            Constants.mediumClusterMinPointCount
+            Constants.mediumClusterCircleRadius
+            Constants.largeClusterMinPointCount
+            Constants.largeClusterCircleRadius
+            Constants.extraLargeClusterMinPointCount
+            Constants.extraLargeClusterCircleRadius
         }
         return ClusterOptions(
             circleRadius: .expression(circleRadius),
             circleColor: .constant(StyleColor(Asset.Colors.darkTurquoise.color)),
             textColor: .constant(StyleColor(Asset.Colors.light.color)),
-            textSize: .constant(13),
+            textSize: .constant(Constants.clusterTextSize),
             clusterRadius: Constants.clusterRadius,
             clusterMaxZoom: Constants.clusterMaxZoom,
-            clusterProperties: [Constants.starvedProperty: Self.starvedClusterProperty()]
+            clusterProperties: [FeedingsConstants.starved: Self.starvedClusterProperty()]
         )
     }
 
@@ -385,28 +393,34 @@ private extension NavigationMapController {
               style.layerExists(withId: Constants.clusterTextLayerId) else {
             return
         }
-        try? style.setLayerProperty(for: Constants.clusterCircleLayerId, property: "circle-stroke-width", value: 2)
-        try? style.setLayerProperty(
-            for: Constants.clusterCircleLayerId,
-            property: "circle-stroke-color",
-            value: "#FFFFFF"
-        )
-        try? style.setLayerProperty(for: Constants.clusterTextLayerId, property: "text-allow-overlap", value: true)
-        try? style.setLayerProperty(for: Constants.clusterTextLayerId, property: "text-ignore-placement", value: true)
-        try? style.moveLayer(withId: Constants.clusterCircleLayerId, to: .below(Constants.feedingPointsLayerId))
-        try? style.moveLayer(withId: Constants.clusterTextLayerId, to: .above(Constants.feedingPointsLayerId))
-        installStarvedIndicator()
-        try? style.moveLayer(
-            withId: Constants.clusterStarvedIndicatorLayerId,
-            to: .above(Constants.clusterTextLayerId)
-        )
+        do {
+            try style.updateLayer(withId: Constants.clusterCircleLayerId, type: CircleLayer.self) { layer in
+                layer.circleStrokeWidth = .constant(Constants.clusterCircleStrokeWidth)
+                layer.circleStrokeColor = .constant(StyleColor(Asset.Colors.light.color))
+            }
+            try style.setLayerProperty(for: Constants.clusterTextLayerId, property: "text-allow-overlap", value: true)
+            try style.setLayerProperty(
+                for: Constants.clusterTextLayerId,
+                property: "text-ignore-placement",
+                value: true
+            )
+            try style.moveLayer(withId: Constants.clusterCircleLayerId, to: .below(Constants.feedingPointsLayerId))
+            try style.moveLayer(withId: Constants.clusterTextLayerId, to: .above(Constants.feedingPointsLayerId))
+            installStarvedIndicator()
+            try style.moveLayer(
+                withId: Constants.clusterStarvedIndicatorLayerId,
+                to: .above(Constants.clusterTextLayerId)
+            )
+        } catch {
+            logDebug("Failed to configure cluster appearance: \(error)")
+        }
     }
 
     static func starvedClusterProperty() -> Expression {
         Exp(.max) {
             Exp(.toNumber) {
                 Exp(.get) {
-                    Constants.starvedProperty
+                    FeedingsConstants.starved
                     Exp(.get) { "userInfo" }
                 }
             }
@@ -424,14 +438,14 @@ private extension NavigationMapController {
             Exp(.has) { "point_count" }
             Exp(.gt) {
                 Exp(.toNumber) {
-                    Exp(.get) { Constants.starvedProperty }
+                    Exp(.get) { FeedingsConstants.starved }
                 }
                 0
             }
         }
         indicator.circleRadius = .constant(6)
         indicator.circleColor = .constant(StyleColor(Asset.Colors.carminePink.color))
-        indicator.circleStrokeWidth = .constant(2)
+        indicator.circleStrokeWidth = .constant(Constants.clusterCircleStrokeWidth)
         indicator.circleStrokeColor = .constant(StyleColor(Asset.Colors.light.color))
         indicator.circleTranslate = .constant([16, -16])
         do {
