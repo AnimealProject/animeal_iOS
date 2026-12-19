@@ -9,7 +9,13 @@ import Common
 final class ProfileViewController: BaseViewController, ProfileViewable, ScreenAccessible {
     static var screenIdentifier: String { ProfileViewModel.AccessibilityID.screen }
     // MARK: - Private properties
-    private let headerView = TextBigTitleSubtitleView().prepareForAutoLayout()
+    private lazy var subtitleView: UILabel = {
+        let item = UILabel().prepareForAutoLayout()
+        item.textColor = designEngine.colors.textPrimary
+        item.font = designEngine.fonts.primary.semibold(16.0)
+        item.numberOfLines = 0
+        return item
+    }()
     private let scrollView = UIScrollView().prepareForAutoLayout()
     private let contentView = UIStackView().prepareForAutoLayout()
     private let inputsContentView = UIStackView().prepareForAutoLayout()
@@ -36,21 +42,20 @@ final class ProfileViewController: BaseViewController, ProfileViewable, ScreenAc
         bind()
     }
 
-    override func handleKeyboardNotification(keyboardData: KeyboardData) {
-        super.handleKeyboardNotification(keyboardData: keyboardData)
-        UIView.animate(
-            withDuration: keyboardData.animationDuration,
-            delay: 0.0,
-            options: keyboardData.animationCurveOption
-        ) {
-            self.additionalSafeAreaInsets.bottom = keyboardData.keyboardRect.height
-            self.view.layoutIfNeeded()
-        }
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        navigationController?.navigationBar.prefersLargeTitles = true
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        navigationController?.navigationBar.prefersLargeTitles = false
     }
 
     // MARK: - State
     func applyHeader(_ viewHeader: ProfileViewHeader) {
-        headerView.configure(viewHeader.model)
+        navigationItem.title = viewHeader.title
+        subtitleView.text = viewHeader.subtitle
     }
 
     func applyItemsSnapshot(_ viewItemsSnapshot: ProfileViewItemsSnapshot) {
@@ -104,12 +109,10 @@ private extension ProfileViewController {
 
         view.addSubview(scrollView)
         scrollView.leadingAnchor ~= view.leadingAnchor + 26.0
-        scrollView.topAnchor ~= view.safeAreaLayoutGuide.topAnchor
+        scrollView.topAnchor ~= view.topAnchor
         scrollView.trailingAnchor ~= view.trailingAnchor - 26.0
-        scrollView.bottomAnchor ~= view.bottomAnchor
         scrollView.canCancelContentTouches = false
         scrollView.showsVerticalScrollIndicator = false
-        scrollView.contentInset.bottom = 100.0
 
         scrollView.addSubview(contentView)
         contentView.leadingAnchor ~= scrollView.contentLayoutGuide.leadingAnchor
@@ -129,13 +132,16 @@ private extension ProfileViewController {
         inputsContentView.axis = .vertical
         inputsContentView.spacing = 32.0
 
-        contentView.addArrangedSubview(headerView)
+        contentView.addArrangedSubview(subtitleView)
         contentView.addArrangedSubview(inputsContentView)
 
         view.addSubview(buttonsView)
         buttonsView.leadingAnchor ~= view.leadingAnchor
         buttonsView.trailingAnchor ~= view.trailingAnchor
-        buttonsView.bottomAnchor ~= view.bottomAnchor
+        buttonsView.bottomAnchor ~= view.keyboardLayoutGuide.topAnchor
+        scrollView.bottomAnchor ~= buttonsView.topAnchor
+        buttonsView.backgroundColor = designEngine.colors.backgroundPrimary
+
         buttonsView.onTap = { [weak self] identifier in
             self?.viewModel.handleActionEvent(
                 ProfileViewActionEvent.tapInside(identifier)
