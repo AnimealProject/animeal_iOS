@@ -127,7 +127,7 @@
 "feedings.rejected"                               = "Rejected";
 "feedings.outdated"                               = "Outdated";
 "feeding.approve"                                 = "Approve";
-"feedings.autoApproved"                           = "Auto-Approved";
+"feedings.autoApproved"                           = "Auto-approved";
 "feeding.reject"                                  = "Reject";
 "feeding.reason.noFood"                           = "No food";
 "feeding.reason.badPhotoQuality"                  = "Bad photo quality";
